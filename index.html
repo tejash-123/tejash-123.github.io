@@ -3,15 +3,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Workspace</title>
   <script src="https://js.puter.com/v2/"></script>
   <style>
     :root {
       --bg-base: #07090e;
-      --glass-bg: rgba(18, 22, 33, 0.72);
+      --glass-bg: rgba(18, 22, 33, 0.78);
+      --glass-card: rgba(22, 27, 41, 0.65);
       --glass-border: rgba(255, 255, 255, 0.08);
-      --glass-highlight: rgba(255, 255, 255, 0.04);
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
       --accent-1: #6366f1;
@@ -28,14 +28,16 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       background-color: var(--bg-base);
       color: var(--text-primary);
-      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      position: relative;
     }
 
     /* Ambient floating gradient glow */
@@ -51,11 +53,11 @@
     .ambient-glow::after {
       content: "";
       position: absolute;
-      width: 420px;
-      height: 420px;
+      width: 440px;
+      height: 440px;
       border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.16;
+      filter: blur(115px);
+      opacity: 0.18;
       animation: floatGlow 14s ease-in-out infinite alternate;
     }
 
@@ -77,18 +79,173 @@
       100% { transform: translate(35px, 25px) scale(1.12); }
     }
 
-    /* Floating Glass Header */
+    /* ==================== WELCOME SCREEN ==================== */
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      overflow-y: auto;
+      background: rgba(7, 9, 14, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #welcome-screen.hidden {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .welcome-inner {
+      max-width: 720px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: auto;
+    }
+
+    .pulse-orb {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--user-bubble);
+      margin-bottom: 20px;
+      position: relative;
+      box-shadow: 0 0 35px rgba(99, 102, 241, 0.55);
+      animation: orbBreath 3.5s ease-in-out infinite;
+    }
+
+    .pulse-orb::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.65), transparent 65%);
+    }
+
+    @keyframes orbBreath {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(99, 102, 241, 0.5); }
+      50% { transform: scale(1.07); box-shadow: 0 0 48px rgba(168, 85, 247, 0.7); }
+    }
+
+    .welcome-title {
+      font-size: clamp(1.65rem, 4.5vw, 2.3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 20%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .welcome-sub {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      max-width: 440px;
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+
+    .engine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+
+    .engine-card {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .engine-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(168, 85, 247, 0.12));
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .engine-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(129, 140, 248, 0.5);
+      box-shadow: 0 14px 32px rgba(79, 70, 229, 0.22);
+    }
+
+    .engine-card:hover::before { opacity: 1; }
+    .engine-card:active { transform: scale(0.97); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    .engine-name {
+      font-weight: 600;
+      font-size: 1.02rem;
+      color: var(--text-primary);
+    }
+
+    .engine-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #c7d2fe;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .engine-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==================== CHAT WORKSPACE ==================== */
     header {
       position: relative;
       z-index: 10;
+      flex-shrink: 0;
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      background: rgba(7, 9, 14, 0.65);
+      background: rgba(7, 9, 14, 0.72);
       border-bottom: 1px solid var(--glass-border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .select-wrap {
@@ -156,17 +313,15 @@
       transform: scale(1.05);
     }
 
-    .icon-btn:active {
-      transform: scale(0.94);
-    }
+    .icon-btn:active { transform: scale(0.94); }
 
-    /* Chat Container */
     #chat-box {
       position: relative;
       z-index: 1;
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
-      padding: 20px 16px 28px;
+      padding: 18px 16px 24px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -176,25 +331,15 @@
       scroll-behavior: smooth;
     }
 
-    #chat-box::-webkit-scrollbar {
-      width: 5px;
-    }
-
+    #chat-box::-webkit-scrollbar { width: 5px; }
     #chat-box::-webkit-scrollbar-thumb {
       background: rgba(255, 255, 255, 0.1);
       border-radius: 10px;
     }
 
-    /* Smooth Message Entry Animation */
     @keyframes msgPop {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .msg-row {
@@ -203,13 +348,8 @@
       animation: msgPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .msg-row.user {
-      align-items: flex-end;
-    }
-
-    .msg-row.ai {
-      align-items: flex-start;
-    }
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.ai { align-items: flex-start; }
 
     .msg {
       padding: 13px 17px;
@@ -237,15 +377,9 @@
       color: var(--text-primary);
     }
 
-    .msg.ai p {
-      margin-bottom: 10px;
-    }
+    .msg.ai p { margin-bottom: 10px; }
+    .msg.ai p:last-child { margin-bottom: 0; }
 
-    .msg.ai p:last-child {
-      margin-bottom: 0;
-    }
-
-    /* Code blocks inside AI replies */
     .code-card {
       margin: 10px 0;
       background: #05070b;
@@ -273,9 +407,7 @@
       transition: color 0.15s;
     }
 
-    .copy-code:hover {
-      color: #fff;
-    }
+    .copy-code:hover { color: #fff; }
 
     .code-card pre {
       padding: 12px;
@@ -294,7 +426,6 @@
       font-size: 0.86em;
     }
 
-    /* Smooth Typing Indicator */
     .typing {
       display: inline-flex;
       align-items: center;
@@ -318,12 +449,14 @@
       40% { transform: scale(1); opacity: 1; }
     }
 
-    /* Floating Input Pill */
+    /* Bottom-Locked Floating Input Pill */
     .input-dock {
       position: relative;
-      z-index: 10;
-      padding: 10px 14px 16px;
-      background: linear-gradient(to top, var(--bg-base) 65%, transparent);
+      z-index: 20;
+      flex-shrink: 0;
+      width: 100%;
+      padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg-base) 75%, transparent);
     }
 
     .input-pill {
@@ -332,19 +465,19 @@
       background: var(--glass-bg);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--glass-border);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 26px;
       padding: 6px 6px 6px 18px;
       display: flex;
       align-items: flex-end;
       gap: 8px;
-      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.55);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .input-pill:focus-within {
-      border-color: rgba(129, 140, 248, 0.45);
-      box-shadow: 0 10px 35px rgba(79, 70, 229, 0.16);
+      border-color: rgba(129, 140, 248, 0.55);
+      box-shadow: 0 10px 35px rgba(79, 70, 229, 0.2);
     }
 
     textarea {
@@ -354,16 +487,14 @@
       border: none;
       font-size: 0.96rem;
       line-height: 1.45;
-      max-height: 140px;
+      max-height: 130px;
       min-height: 24px;
       padding: 8px 0;
       resize: none;
       outline: none;
     }
 
-    textarea::placeholder {
-      color: var(--text-secondary);
-    }
+    textarea::placeholder { color: var(--text-secondary); }
 
     #send-btn {
       width: 40px;
@@ -380,39 +511,100 @@
       box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
     }
 
-    #send-btn:hover:not(:disabled) {
-      transform: scale(1.06);
-    }
-
-    #send-btn:active:not(:disabled) {
-      transform: scale(0.92);
-    }
-
-    #send-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
+    #send-btn:hover:not(:disabled) { transform: scale(1.06); }
+    #send-btn:active:not(:disabled) { transform: scale(0.92); }
+    #send-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
   </style>
 </head>
 <body>
 
   <div class="ambient-glow"></div>
 
+  <!-- WELCOME SCREEN -->
+  <section id="welcome-screen">
+    <div class="welcome-inner">
+      <div class="pulse-orb"></div>
+      <h1 class="welcome-title">Choose Your Engine</h1>
+      <p class="welcome-sub">Select an intelligence profile below to start your session. You can switch engines anytime.</p>
+
+      <div class="engine-grid">
+        <button class="engine-card" data-model="openai/gpt-5.5">
+          <div class="card-top">
+            <span class="engine-name">Engine 1</span>
+            <span class="engine-badge">All-Rounder</span>
+          </div>
+          <span class="engine-desc">Balanced reasoning, writing, and everyday problem solving.</span>
+        </button>
+
+        <button class="engine-card" data-model="google/gemini-3.8-flash">
+          <div class="card-top">
+            <span class="engine-name">Engine 2</span>
+            <span class="engine-badge">Ultra Fast</span>
+          </div>
+          <span class="engine-desc">Instant answers, quick summaries, and rapid brainstorming.</span>
+        </button>
+
+        <button class="engine-card" data-model="anthropic/claude-opus-5-5">
+          <div class="card-top">
+            <span class="engine-name">Engine 3</span>
+            <span class="engine-badge">Creative &amp; Code</span>
+          </div>
+          <span class="engine-desc">Nuanced writing, clean architecture, and thoughtful analysis.</span>
+        </button>
+
+        <button class="engine-card" data-model="deepseek/deepseek-v4-pro">
+          <div class="card-top">
+            <span class="engine-name">Engine 4</span>
+            <span class="engine-badge">Deep Logic</span>
+          </div>
+          <span class="engine-desc">Step-by-step math, technical logic, and complex debugging.</span>
+        </button>
+
+        <button class="engine-card" data-model="x-ai/grok-4.7">
+          <div class="card-top">
+            <span class="engine-name">Engine 5</span>
+            <span class="engine-badge">Direct</span>
+          </div>
+          <span class="engine-desc">Sharp, unfiltered answers and brisk conversational flow.</span>
+        </button>
+
+        <button class="engine-card" data-model="qwen/qwen4-max">
+          <div class="card-top">
+            <span class="engine-name">Engine 6</span>
+            <span class="engine-badge">Multilingual</span>
+          </div>
+          <span class="engine-desc">Strong cross-language fluency, structured data, and coding.</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAT WORKSPACE -->
   <header>
-    <div class="select-wrap">
-      <span class="status-dot"></span>
-      <select id="model-select" aria-label="Select Engine">
-        <option value="openai/gpt-5.5">Engine 1</option>
-        <option value="google/gemini-3.8-flash">Engine 2</option>
-        <option value="anthropic/claude-opus-5-5">Engine 3</option>
-        <option value="deepseek/deepseek-v4-pro">Engine 4</option>
-        <option value="x-ai/grok-4.7">Engine 5</option>
-        <option value="qwen/qwen4-max">Engine 6</option>
-      </select>
+    <div class="header-left">
+      <button class="icon-btn" id="home-btn" title="Choose Engine" aria-label="Choose Engine">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+      </button>
+
+      <div class="select-wrap">
+        <span class="status-dot"></span>
+        <select id="model-select" aria-label="Select Engine">
+          <option value="openai/gpt-5.5">Engine 1</option>
+          <option value="google/gemini-3.8-flash">Engine 2</option>
+          <option value="anthropic/claude-opus-5-5">Engine 3</option>
+          <option value="deepseek/deepseek-v4-pro">Engine 4</option>
+          <option value="x-ai/grok-4.7">Engine 5</option>
+          <option value="qwen/qwen4-max">Engine 6</option>
+        </select>
+      </div>
     </div>
 
-    <button class="icon-btn" id="clear-btn" title="New Conversation" aria-label="New Conversation">
+    <button class="icon-btn" id="clear-btn" title="Clear Chat" aria-label="Clear Chat">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 6h18"></path>
         <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -436,6 +628,9 @@
   </div>
 
   <script>
+    const welcomeScreen = document.getElementById("welcome-screen");
+    const engineCards = document.querySelectorAll(".engine-card");
+    const homeBtn = document.getElementById("home-btn");
     const chatBox = document.getElementById("chat-box");
     const promptInput = document.getElementById("prompt-input");
     const sendBtn = document.getElementById("send-btn");
@@ -444,10 +639,22 @@
 
     let conversation = [];
 
-    // Auto-grow textarea smoothly
+    engineCards.forEach(card => {
+      card.addEventListener("click", () => {
+        const chosenModel = card.getAttribute("data-model");
+        modelSelect.value = chosenModel;
+        welcomeScreen.classList.add("hidden");
+        setTimeout(() => promptInput.focus(), 250);
+      });
+    });
+
+    homeBtn.addEventListener("click", () => {
+      welcomeScreen.classList.remove("hidden");
+    });
+
     promptInput.addEventListener("input", () => {
       promptInput.style.height = "auto";
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 140) + "px";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 130) + "px";
     });
 
     function escapeHtml(str) {
